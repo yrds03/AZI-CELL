@@ -11,6 +11,7 @@
   const SESSION_KEY = 'AZICELL_ACTIVE_SESSION_V1';
   const VERSION_KEY = 'AZICELL_INSTALLED_VER';
   const LOGIN_GUARD_KEY = 'AZICELL_LOGIN_GUARD_V1';
+  const CONFIG_BINDING_KEY = 'AZICELL_CFG_BINDING_V1';
   const SESSION_IDLE_MS = 8 * 60 * 60 * 1000; // Auto-logout setelah 8 jam tidak aktif
   const PWD_SALT = 'AZICELL_SEC_2026_V1:';
 
@@ -473,16 +474,21 @@
     `;
   }
 
+  function getCurrentConfigBinding() {
+    return `${window.AZI_CONFIG.SPREADSHEET_ID || ''}|${window.AZI_CONFIG.GAS_WEB_APP_URL || ''}`;
+  }
+
   function migrateDatabase(parsed) {
     const base = createInitialDatabase();
     const incomingCfg = parsed.config || {};
     const mergedCfg = { ...base.config, ...incomingCfg };
-    // Pastikan perangkat lama yang belum punya GAS_WEB_APP_URL otomatis mewarisi URL dari config.js
-    if (!mergedCfg.gasWebAppUrl && window.AZI_CONFIG.GAS_WEB_APP_URL) {
+    // Selalu warisi URL Web App & ID Spreadsheet terbaru dari config.js jika kosong atau masih menyimpan URL/ID lama
+    if (window.AZI_CONFIG.GAS_WEB_APP_URL && (!mergedCfg.gasWebAppUrl || mergedCfg.gasWebAppUrl.includes('AKfycbyANSh8ij_'))) {
       mergedCfg.gasWebAppUrl = window.AZI_CONFIG.GAS_WEB_APP_URL;
     }
-    if (!mergedCfg.spreadsheetId && window.AZI_CONFIG.SPREADSHEET_ID) {
+    if (window.AZI_CONFIG.SPREADSHEET_ID && (!mergedCfg.spreadsheetId || mergedCfg.spreadsheetId === '1WH_nBZ7vsXp2lurFDKZV7TL1pqnrfLD27cax85m4-d8')) {
       mergedCfg.spreadsheetId = window.AZI_CONFIG.SPREADSHEET_ID;
+      mergedCfg.spreadsheetUrl = window.AZI_CONFIG.SPREADSHEET_URL;
     }
     if (!mergedCfg.spreadsheetUrl && window.AZI_CONFIG.SPREADSHEET_URL) {
       mergedCfg.spreadsheetUrl = window.AZI_CONFIG.SPREADSHEET_URL;
@@ -582,11 +588,28 @@
   let pendingConfirmFn = null;
 
   function loadDatabase() {
+    const currentBinding = getCurrentConfigBinding();
+    const savedBinding = localStorage.getItem(CONFIG_BINDING_KEY);
+    const bindingChanged = savedBinding !== currentBinding;
     try {
       const raw = localStorage.getItem(STORAGE_KEY);
       if (raw) {
         const parsed = JSON.parse(raw);
         if (parsed && parsed.karyawan && parsed.barang) {
+          // Jika SPREADSHEET_ID atau GAS_WEB_APP_URL di config.js baru saja diganti, paksa pakai URL & ID baru dari config.js!
+          if (bindingChanged) {
+            parsed.config = parsed.config || {};
+            if (window.AZI_CONFIG.SPREADSHEET_ID) {
+              parsed.config.spreadsheetId = window.AZI_CONFIG.SPREADSHEET_ID;
+            }
+            if (window.AZI_CONFIG.SPREADSHEET_URL) {
+              parsed.config.spreadsheetUrl = window.AZI_CONFIG.SPREADSHEET_URL;
+            }
+            if (window.AZI_CONFIG.GAS_WEB_APP_URL) {
+              parsed.config.gasWebAppUrl = window.AZI_CONFIG.GAS_WEB_APP_URL;
+            }
+            localStorage.setItem(CONFIG_BINDING_KEY, currentBinding);
+          }
           const migrated = migrateDatabase(parsed);
           localStorage.setItem(STORAGE_KEY, JSON.stringify(migrated));
           return migrated;
@@ -595,6 +618,7 @@
     } catch (e) {}
     isFreshDeviceBoot = true;
     const seed = createInitialDatabase();
+    localStorage.setItem(CONFIG_BINDING_KEY, currentBinding);
     localStorage.setItem(STORAGE_KEY, JSON.stringify(seed));
     return seed;
   }
