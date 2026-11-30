@@ -19,9 +19,9 @@ window.AZI_CONFIG = {
   // ==========================================================================
   // [WAJIB GANTI KE PEMILIK APLIKASI SAAT HANDOVER / SERAH TERIMA]
   // ==========================================================================
-  SPREADSHEET_ID: "1WH_nBZ7vsXp2lurFDKZV7TL1pqnrfLD27cax85m4-d8",
-  SPREADSHEET_URL: "https://docs.google.com/spreadsheets/d/1WH_nBZ7vsXp2lurFDKZV7TL1pqnrfLD27cax85m4-d8/edit?usp=sharing",
-  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbyANSh8ij_QGSSLunF_fGQsNzl9n6g4Iy-S0ZVXLAygJJz8X4gxzSzJR5OPDQRvHprYgw/exec",
+  SPREADSHEET_ID: "1SzFtkZ-g2Itv8NxWA4FE-ppW4HVM05FYZlg2Uzm6Fd0",
+  SPREADSHEET_URL: "https://docs.google.com/spreadsheets/d/1SzFtkZ-g2Itv8NxWA4FE-ppW4HVM05FYZlg2Uzm6Fd0/edit?usp=sharing",
+  GAS_WEB_APP_URL: "https://script.google.com/macros/s/AKfycbyD8xspOyDvfp401svOLFY44gehMerNuGVCgSSX0zi13ZxKnpx_pzsgfY7IewWhhNxvyA/exec",
 
   // Profil Default Toko (Dapat diubah langsung oleh Pemilik di menu Pengaturan)
   STORE_PROFILE: {
